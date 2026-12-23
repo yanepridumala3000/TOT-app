@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outlast Trials — Блокнот (П1)</title>
+    <link rel="icon" href="data:,">
+    <style>
+        :root {
+            --bg-main: #121212;
+            --bg-card: #1e1e1e;
+            --bg-input: #2a2a2a;
+            --border: #333333;
+            --accent: #9ccc65; /* Зеленый ПНВ */
+            --accent-hover: #aed581;
+            --danger: #c62828;
+            --text-main: #e0e0e0;
+            --text-muted: #9e9e9e;
+            --badge-mk: #2e7d32;
+            --badge-i: #1565c0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent);
+            font-size: 24px;
+            margin: 10px 0 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            color: var(--accent);
+            font-size: 20px;
+            margin: 0 0 5px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        /* Группировка по локациям в меню */
+        .location-group {
+            margin-bottom: 20px;
+        }
+
+        .location-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .mission-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: border-color 0.2s, transform 0.1s;
+        }
+
+        .mission-card:hover {
+            border-color: var(--accent);
+            transform: translateX(3px);
+        }
+
+        .mission-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .mission-name-ru {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .mission-name-en {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #fff;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+
+        .badge-mk { background-color: var(--badge-mk); }
+        .badge-i { background-color: var(--badge-i); }
+
+        /* Экран миссии */
+        #mission-screen {
+            display: none;
+        }
+
+        .note-box {
+            background-color: #1a2216;
+            border-left: 3px solid var(--accent);
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            color: #dcedc8;
+        }
+
+        /* Переключатель игроков */
+        .player-toggle {
+            display: flex;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .player-toggle button {
+            flex: 1;
+            padding: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .player-toggle button.active {
+            background-color: var(--accent);
+            color: #121212;
+        }
+
+        /* Строки ввода */
+        .row-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .row-label {
+            font-weight: 500;
+            font-size: 15px;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .row-hint {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        input[type="text"], input[type="number"], select {
+            background-color: var(--bg-input);
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 5px;
+            padding: 8px 10px;
+            font-size: 16px;
+            outline: none;
+            max-width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        select {
+            padding-right: 24px;
+            background-image: linear-gradient(45deg, transparent 50%, #aaa 50%), linear-gradient(135deg, #aaa 50%, transparent 50%);
+            background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        .input-code {
+            width: 90px;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .input-digit {
+            width: 55px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .digits-group {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        /* Секции и блоки */
+        .section-block {
+            background-color: #181818;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .section-block-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        /* Чек-листы */
+        .checklist {
+            margin-top: 15px;
+            background-color: var(--bg-card);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .check-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        /* Кнопки навигации */
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .btn-back { background-color: #424242; color: #fff; }
+        .btn-reset { background-color: var(--danger); color: #fff; }
+
+        /* Цвета линий Switchboard */
+        .line-red { border-left: 4px solid #e53935; }
+        .line-green { border-left: 4px solid #43a047; }
+        .line-blue { border-left: 4px solid #1e88e5; }
+
+        /* =========================================
+           ОБЩАЯ КОМНАТА (FIREBASE REALTIME DATABASE)
+           ========================================= */
+        .room-fab {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 12px;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.55);
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .room-fab:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .room-fab.connected {
+            background-color: #1c2a16;
+            border-color: #4c7a2e;
+            color: var(--accent);
+        }
+
+        .room-fab-dot {
+            display: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #66bb6a;
+            box-shadow: 0 0 6px #66bb6a;
+        }
+
+        .room-fab.connected .room-fab-dot {
+            display: inline-block;
+        }
+
+        @media (max-width: 900px) {
+            .room-fab {
+                top: auto;
+                bottom: 14px;
+                left: 14px;
+                transform: none;
+                border-left: 1px solid var(--border);
+                border-radius: 24px;
+                padding: 10px 16px;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+            }
+        }
+
+        .room-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background-color: #1c2a16;
+            border: 1px solid #4c7a2e;
+            color: #dcedc8;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .room-banner b {
+            color: var(--accent);
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .room-banner-copy {
+            background-color: #2e7d32;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .room-banner-copy:hover {
+            background-color: #388e3c;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.72);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 420px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background-color: #1b1b1b;
+            border: 1px solid #3a3a3a;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .modal-head h3 {
+            margin: 0;
+            color: var(--accent);
+            font-size: 18px;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 6px 9px;
+            border-radius: 6px;
+        }
+
+        .modal-close:hover {
+            color: #fff;
+            background-color: #2a2a2a;
+        }
+
+        .modal-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin: 0 0 14px;
+        }
+
+        .room-msg {
+            display: none;
+            padding: 9px 11px;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            border: 1px solid transparent;
+            word-break: break-word;
+        }
+
+        .room-msg.info { background-color: #1b2a3a; border-color: #2b5c8a; color: #cfe6ff; }
+        .room-msg.success { background-color: #1c2a16; border-color: #4c7a2e; color: #dcedc8; }
+        .room-msg.error { background-color: #2b1616; border-color: #8a2b2b; color: #ffd4d4; }
+        .room-msg.warning { background-color: #2c2614; border-color: #8a732b; color: #ffeec2; }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--accent);
+            color: #121212;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            opacity: 1;
+        }
+
+        .btn-join {
+            background-color: #1565c0;
+            color: #fff;
+        }
+
+        .btn-leave {
+            background-color: #424242;
+            color: #fff;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
+        .room-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 12px;
+            margin: 14px 0 10px;
+        }
+
+        .room-divider::before,
+        .room-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background-color: var(--border);
+        }
+
+        .room-join-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .room-join-row input {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 6px;
+        }
+
+        .room-join-row .btn {
+            flex: 0 0 auto;
+            padding-left: 22px;
+            padding-right: 22px;
+        }
+
+        .room-code-big {
+            font-size: 38px;
+            font-weight: bold;
+            letter-spacing: 10px;
+            text-align: center;
+            color: var(--accent);
+            background-color: #121212;
+            border: 1px dashed #4c7a2e;
+            border-radius: 10px;
+            padding: 14px 12px 14px 22px;
+            margin-bottom: 8px;
+            user-select: all;
+        }
+
+        .room-status {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .room-status.ok {
+            color: #a5d6a7;
+        }
+
+        .room-status.err {
+            color: #ef9a9a;
+        }
+
+        .room-connected-actions {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ПЛАШКА ОБЩЕЙ КОМНАТЫ -->
+    <div class="room-banner" id="room-banner" style="display: none;">
+        <span>🔗 Общая комната: <b id="room-banner-code">0000</b></span>
+        <button type="button" class="room-banner-copy" id="btn-banner-copy" onclick="copyRoomCode()">Копировать код</button>
+    </div>
+
+    <!-- ГЛАВНОЕ МЕНЮ -->
+    <div id="menu-screen">
+        <h1>Outlast Trials — Блокнот (П1)</h1>
+        <div id="missions-list"></div>
+    </div>
+
+    <!-- ЭКРАН МИССИИ -->
+    <div id="mission-screen">
+        <h2 id="m-title"></h2>
+        <div class="subtitle" id="m-subtitle"></div>
+        <div class="note-box" id="m-note"></div>
+
+        <!-- Переключатель игроков (показывается только где нужно) -->
+        <div class="player-toggle" id="player-toggle" style="display: none;">
+            <button id="btn-p12" class="active" onclick="setPlayers('1-2')">1–2 игрока</button>
+            <button id="btn-p34" onclick="setPlayers('3-4')">3–4 игрока</button>
+        </div>
+
+        <!-- Контейнер для полей конкретной миссии -->
+        <div id="m-fields"></div>
+
+        <!-- Чек-листы -->
+        <div class="checklist" id="m-checklist" style="display: none;"></div>
+
+        <div class="controls">
+            <button class="btn btn-back" onclick="goBack()">← К миссиям</button>
+            <button class="btn btn-reset" onclick="resetCurrentMission()">Сбросить миссию</button>
+        </div>
+    </div>
+</div>
+
+<!-- КНОПКА СЛЕВА: ПОДКЛЮЧИТЬСЯ К ОБЩЕЙ КОМНАТЕ -->
+<button type="button" class="room-fab" id="room-fab" onclick="openRoomModal()" title="Общая комната (Firebase)">
+    <span class="room-fab-dot"></span>
+    <span id="room-fab-text">🔗 Подключиться</span>
+</button>
+
+<!-- МОДАЛЬНОЕ ОКНО ОБЩЕЙ КОМНАТЫ -->
+<div class="modal-overlay" id="room-modal" onclick="if (event.target === this) closeRoomModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="room-modal-title">
+        <div class="modal-head">
+            <h3 id="room-modal-title">🔗 Общая комната</h3>
+            <button type="button" class="modal-close" onclick="closeRoomModal()" aria-label="Закрыть">✕</button>
+        </div>
+
+        <div class="room-msg" id="room-msg"></div>
+
+        <div id="room-disconnected">
+            <p class="modal-text">
+                Создайте комнату и передайте её 4-значный код друзьям — или введите код, который прислали вам.
+                Всё, что вы вводите на сайте (коды, символы, галочки), будет сразу видно всем участникам комнаты.
+            </p>
+            <button type="button" class="btn btn-primary" id="btn-create-room" onclick="createRoom()">Создать комнату</button>
+            <div class="room-divider"><span>или войти по коду</span></div>
+            <div class="room-join-row">
+                <input type="text" id="room-code-input" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"
+                       oninput="this.value = this.value.replace(/\D/g, '').slice(0, 4);"
+                       onkeydown="if (event.key === 'Enter') joinRoomFromInput()">
+                <button type="button" class="btn btn-join" id="btn-join-room" onclick="joinRoomFromInput()">Войти</button>
+            </div>
+        </div>
+
+        <div id="room-connected" style="display: none;">
+            <div class="room-code-big" id="room-code-big">0000</div>
+            <div class="room-status ok" id="room-status">Синхронизация активна</div>
+            <p class="modal-text" style="text-align: center;">
+                Передайте этот код друзьям. Всё, что вы вводите, сохраняется в общей базе и сразу появляется у всех участников.
+            </p>
+            <div class="room-connected-actions">
+                <button type="button" class="btn btn-join" onclick="copyRoomCode()">Скопировать код</button>
+                <button type="button" class="btn btn-leave" onclick="leaveRoom()">Отключиться</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FIREBASE SDK (compat-сборка, работает и при открытии файла с диска) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+    // ============================================================
+    //  FIREBASE CONFIG (Realtime Database)
+    //  Проект: tot-helper
+    // ============================================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyBhSqLcTH9OMKdM9K6fVEVNHrmPcp0l0eQ",
+        authDomain: "tot-helper.firebaseapp.com",
+        databaseURL: "https://tot-helper-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "tot-helper",
+        storageBucket: "tot-helper.firebasestorage.app",
+        messagingSenderId: "163966219305",
+        appId: "1:163966219305:web:0abf8c584b0d5447a6d838"
+    };
+
+    // === СПРАВОЧНИКИ СИМВОЛОВ (ИЗ ТЗ) ===
+    const SETS = {
+        A: [
+            "🐰 Кролик (Bunny)", "♣️ Трефа (Club)", "👑 Корона (Crown)",
+            "♦️ Бубна (Diamond)", "👁️ Глаз (Eye)", "🔥 Огонь (Fire)",
+            "♥️ Сердце (Heart)", "🌙 Луна (Moon)", "♠️ Пика (Spade)", "⭐ Звезда (Star)"
+        ],
+        B: [
+            "🔺 Треугольник (Triangle)", "🌀 Спираль (Spiral)",
+            "💀 Череп (Skull)", "☀️ Солнце (Sun)", "⛤ Пентаграмма (Pentagram)"
+        ],
+        C: [
+            "⏰ Сон / Будильник (Sleep)", "🍎 Яблоко (Apple)", "📖 Книга (Book)",
+            "🧹 Уборка (Cleaning)", "🏋️ Гантели (Dumbbells)", "💧 Вода (Water)",
+            "🤝 Делиться (Sharing)", "🧼 Мыть руки (Wash Hands)", "🪥 Чистить зубы (Brush Teeth)"
+        ]
+    };
+
+    // === БАЗА ДАННЫХ 13 ОБЯЗАТЕЛЬНЫХ МИССИЙ (П1) ===
+    const MISSIONS = [
+        {
+            id: "sentence",
+            titleRu: "Приговорите осуждённого",
+            titleEn: "Sentence the Prosecuted",
+            location: "Здание суда (Courthouse)",
+            type: "МК",
+            scheme: "sentence",
+            note: "Треугольник — центральный ТВ (всегда вводится первым). Остальные 4 проекции — в крыльях Office и Judicial (по 2 на крыло).",
+            checklist: ["Введён код Треугольника (вышел Койл)", "Все 5 кодов введены"]
+        },
+        {
+            id: "beguile",
+            titleRu: "Одурачьте детей",
+            titleEn: "Beguile the Children",
+            location: "Парк развлечений (Fun Park)",
+            type: "МК",
+            scheme: "beguile",
+            note: "4 проектора: 1 во дворе Замка иллюзий, по 1 на 1-м этаже, верхних этажах и в Rabbit Hole. Не подошла катушка — пустой экран.",
+            checklist: ["Найдены катушки (4/4)", "Все 4 проектора показали символ"]
+        },
+        {
+            id: "wintruth",
+            titleRu: "Выиграйте правду",
+            titleEn: "Win the Truth",
+            location: "Парк развлечений (Fun Park)",
+            type: "МК",
+            hasPlayers: true,
+            scheme: "wintruth",
+            note: "Ищите в указанных комнатах таблички с нужным символом и складывайте их числа. Ответ по каждой комнате — цифра от 1 до 9.",
+            checklist: ["Раунд 1 пройден (в шатре)", "Раунд 2 пройден", "Раунд 3 пройден"]
+        },
+        {
+            id: "murder",
+            titleRu: "Разгадайте убийство",
+            titleEn: "Solve the Murder",
+            location: "Курорт (Resort)",
+            type: "МК",
+            scheme: "murder",
+            note: "1) Убийца: сравните недостающие части тела манекена в Лодже с подозреваемыми в Лобби. 2) Оружие: какого из 6 нет в витринах Weapon Room. 3) Комната: идите по кровавому следу под УФ от самого начала до лужи крови (остерегайтесь ложных следов!).",
+            checklist: ["Убийца найден в Лобби", "Оружие проверено в Weapon Room", "Кровавый след пройден от начала (не обманка)"]
+        },
+        {
+            id: "poison",
+            titleRu: "Отравите лекарство",
+            titleEn: "Poison the Medicine",
+            location: "Пристань (The Docks)",
+            type: "И",
+            hasPlayers: true,
+            scheme: "poison",
+            note: "Обучающий символ — Глаз. Далее нужные символы висят на ТВ над Puzzle Box в вагоне поезда. Записывайте код сразу: декодер переключается при подходе к другой проекции.",
+            checklist: ["Обучающая проекция (Глаз) открыта", "Все ящики загружены"]
+        },
+        {
+            id: "vault",
+            titleRu: "Опустошите хранилище",
+            titleEn: "Empty the Vault",
+            location: "Пристань (The Docks)",
+            type: "МК",
+            scheme: "vault",
+            note: "Локации фиксированы: Shipping Yard → Треугольник, Chem-Co Lab → Череп, Train Depot → Спираль, Солнце или Пентаграмма.",
+            checklist: ["Все 3 кода введены в казино", "Ящик донесён до лодки"]
+        },
+        {
+            id: "exfiltrate",
+            titleRu: "Вытащите из тюрьмы",
+            titleEn: "Exfiltrate the Prison",
+            location: "Тюремная ферма (Prison Farm)",
+            type: "МК",
+            scheme: "exfiltrate",
+            note: "Доведите прогресс Capture Protocol до 100% в каждой из 4 зон, чтобы увидеть символ на ТВ, затем введите их в кабинете надзирателя.",
+            checklist: ["WARDEN (100%)", "BLOCK B (100%)", "PIG FARM (100%)", "CORNFIELD (100%)"]
+        },
+        {
+            id: "locksock",
+            titleRu: "Укротите надзирателя",
+            titleEn: "Locksock the Warden",
+            location: "Тюремная ферма (Prison Farm)",
+            type: "И",
+            hasPlayers: true,
+            scheme: "locksock",
+            note: "Код двери: 4 цифры в камерах (по 2 в Блоке A и B). Порядок по заполненности пирамиды (пустая = 1-я). Steam Flow: запомните синие номера труб на схеме в подвале.",
+            checklist: ["Код кабинета надзирателя введён", "Все вентили Steam Flow выставлены"]
+        },
+        {
+            id: "liquidate",
+            titleRu: "Ликвидируйте профсоюз",
+            titleEn: "Liquidate the Union",
+            location: "Пригород (The Suburbs)",
+            type: "И",
+            scheme: "liquidate",
+            note: "Ворота: крутите Frequency Boxes строго в порядке, показанном на 3 ТВ. Паник-рум: 4 цифры под УФ в комнатах (1 всегда в Bedroom), порядок по заполненности треугольников.",
+            checklist: ["Первые ворота открыты", "Код Паник-рума введён в Bedroom"]
+        },
+        {
+            id: "disrupt",
+            titleRu: "Разрушьте район",
+            titleEn: "Disrupt the Neighborhood",
+            location: "Пригород (The Suburbs)",
+            type: "МК",
+            scheme: "disrupt",
+            note: "3 ворот (Rich District, Школа, Шаттл). Запускайте Faulty Generator, чтобы увидеть символы на боксах под УФ. Каждый генератор питает 3 бокса.",
+            checklist: ["Ворота 1 (Rich District)", "Ворота 2 (Central High School)", "Ворота 3 (Выходной шаттл)"]
+        },
+        {
+            id: "crush",
+            titleRu: "Раздавите секс-игрушки",
+            titleEn: "Crush the Sex Toys",
+            location: "Фабрика игрушек (Toy Factory)",
+            type: "МК",
+            scheme: "crush",
+            note: "Запускайте Faulty Generator для УФ. Сверяйте пару «Буква-Число» на коробке с ТВ секции. Не та коробка в компакторе = взрыв!",
+            checklist: ["Генератор запущен / УФ горит"]
+        },
+        {
+            id: "futterman",
+            titleRu: "Извратите Футтермана",
+            titleEn: "Pervert the Futterman",
+            location: "Фабрика игрушек (Toy Factory)",
+            type: "И",
+            hasPlayers: true,
+            scheme: "futterman",
+            note: "Запишите серийник с ТВ у машины (напр. A-695), найдите коробку на складе 2-го этажа (Section A) и отправьте по конвейеру. Не та коробка = взрыв.",
+            checklist: ["Foreman Key A найден", "Foreman Key B найден", "Foreman Key C найден"]
+        },
+        {
+            id: "broadcast",
+            titleRu: "Отмените трансляцию",
+            titleEn: "Cancel the Broadcast",
+            location: "Телестудия (Television Studio)",
+            type: "МК",
+            scheme: "broadcast",
+            note: "В каждой линии (цвете) строго 1 буква и 1 цифра. 1 буква + 1 цифра всегда в Studio 5; остальные 4 части — в 4 зонах из ТВ (идите по следам краски от манекенов).",
+            checklist: ["Найдены 2 части в Studio 5", "Найдены 2 буквы в поле", "Найдены 2 цифры в поле"]
+        }
+    ];
+
+    let currentMissionId = null;
+    let currentPlayers = '1-2';
+
+    // Экранирование значения для вставки в HTML-атрибут
+    function esc(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    // === ИНИЦИАЛИЗАЦИЯ ГЛАВНОГО МЕНЮ ===
+    function renderMenu() {
+        const listEl = document.getElementById('missions-list');
+        listEl.innerHTML = '';
+
+        // Группировка по локациям
+        const groups = {};
+        MISSIONS.forEach(m => {
+            if (!groups[m.location]) groups[m.location] = [];
+            groups[m.location].push(m);
+        });
+
+        // Внутри локации: сначала полные испытания (И), затем МК-челленджи (как в игре)
+        Object.values(groups).forEach(missions => {
+            missions.sort((a, b) => (a.type === 'И' ? 0 : 1) - (b.type === 'И' ? 0 : 1));
+        });
+
+        for (const [loc, missions] of Object.entries(groups)) {
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'location-group';
+            groupDiv.innerHTML = `<div class="location-title">${loc}</div>`;
+
+            missions.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'mission-card';
+                card.onclick = () => openMission(m.id);
+
+                const badgeClass = m.type === 'МК' ? 'badge-mk' : 'badge-i';
+                card.innerHTML = `
+                    <div class="mission-info">
+                        <span class="mission-name-ru">${m.titleRu}</span>
+                        <span class="mission-name-en">${m.titleEn}</span>
+                    </div>
+                    <span class="badge ${badgeClass}">${m.type}</span>
+                `;
+                groupDiv.appendChild(card);
+            });
+
+            listEl.appendChild(groupDiv);
+        }
+    }
+
+    // === ОТКРЫТИЕ МИССИИ ===
+    function openMission(id) {
+        currentMissionId = id;
+        const m = MISSIONS.find(x => x.id === id);
+        const saved = loadData(id);
+        currentPlayers = saved.players || '1-2';
+
+        document.getElementById('menu-screen').style.display = 'none';
+        document.getElementById('mission-screen').style.display = 'block';
+        document.getElementById('m-title').innerText = m.titleRu;
+        document.getElementById('m-subtitle').innerText = `${m.titleEn} · ${m.location} · ${m.type}`;
+        document.getElementById('m-note').innerText = m.note;
+
+        // Переключатель игроков
+        const toggleEl = document.getElementById('player-toggle');
+        if (m.hasPlayers) {
+            toggleEl.style.display = 'flex';
+            updatePlayerButtons();
+        } else {
+            toggleEl.style.display = 'none';
+        }
+
+        renderFields(m, saved);
+        renderChecklist(m, saved);
+        window.scrollTo(0, 0);
+    }
+
+    function setPlayers(mode) {
+        currentPlayers = mode;
+        updatePlayerButtons();
+        saveField('players', mode);
+        const m = MISSIONS.find(x => x.id === currentMissionId);
+        renderFields(m, loadData(currentMissionId));
+    }
+
+    function updatePlayerButtons() {
+        document.getElementById('btn-p12').className = currentPlayers === '1-2' ? 'active' : '';
+        document.getElementById('btn-p34').className = currentPlayers === '3-4' ? 'active' : '';
+    }
+
+    // === ГЕНЕРАЦИЯ ПОЛЕЙ ДЛЯ КАЖДОЙ СХЕМЫ ===
+    function renderFields(m, saved) {
+        const container = document.getElementById('m-fields');
+        container.innerHTML = '';
+
+        // 1. Приговорите осужденного
+        if (m.scheme === 'sentence') {
+            SETS.B.forEach((sym, idx) => {
+                const hint = idx === 0 ? 'Центральный ТВ (вводится первым)' : 'Крыло Office или Judicial';
+                const val = esc(saved[`code_${idx}`] || '');
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">${sym}<span class="row-hint">${hint}</span></div>
+                        <input type="text" inputmode="numeric" maxlength="3" class="input-code" placeholder="000" autocomplete="off" value="${val}" oninput="saveField('code_${idx}', this.value)">
+                    </div>
+                `;
+            });
+        }
+
+        // 2. Одурачьте детей
+        else if (m.scheme === 'beguile') {
+            for (let i = 1; i <= 4; i++) {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">Позиция ${i} (Катушка #${i})</div>
+                        ${buildSelect(`pos_${i}`, SETS.A, saved[`pos_${i}`])}
+                    </div>
+                `;
+            }
+        }
+
+        // 3. Выиграйте правду
+        else if (m.scheme === 'wintruth') {
+            const roomsCount = currentPlayers === '1-2' ? 2 : 4;
+            for (let r = 1; r <= 3; r++) {
+                let rowsHtml = '';
+                for (let c = 1; c <= roomsCount; c++) {
+                    const key = `r${r}_c${c}`;
+                    rowsHtml += `
+                        <div class="row-card" style="margin-bottom: 6px;">
+                            <input type="text" placeholder="Комната ${c}" style="width: 120px;" autocomplete="off" value="${esc(saved[key + '_room'] || '')}" oninput="saveField('${key}_room', this.value)">
+                            ${buildSelect(key + '_sym', SETS.C, saved[key + '_sym'])}
+                            <input type="number" min="1" max="9" class="input-digit" placeholder="1-9" value="${esc(saved[key + '_sum'] || '')}" oninput="saveField('${key}_sum', this.value)">
+                        </div>
+                    `;
+                }
+                container.innerHTML += `
+                    <div class="section-block">
+                        <div class="section-block-title">Раунд ${r} ${r === 1 ? '(обучающий в шатре)' : '(Замок иллюзий)'}</div>
+                        ${rowsHtml}
+                    </div>
+                `;
+            }
+        }
+
+        // 4. Разгадайте убийство
+        else if (m.scheme === 'murder') {
+            const weapons = [
+                "1 — Сковорода (Frying Pan)",
+                "2 — Рог (Antler)",
+                "3 — Канделябр (Candelabrum)",
+                "4 — Скалка (Rolling Pin)",
+                "5 — Колокольчик (Handbell)",
+                "6 — Утюг (Clothing Iron)"
+            ];
+            container.innerHTML = `
+                <div class="row-card">
+                    <div class="row-label">1. Убийца (Лобби)<span class="row-hint">Номер манекена с такими же отрезанными частями</span></div>
+                    <input type="number" min="1" max="9" class="input-digit" placeholder="1-9" value="${esc(saved.killer || '')}" oninput="saveField('killer', this.value)">
+                </div>
+                <div class="row-card">
+                    <div class="row-label">2. Оружие (Weapon Room)<span class="row-hint">Какого предмета НЕ хватает в 4 витринах</span></div>
+                    ${buildSelect('weapon', weapons, saved.weapon)}
+                </div>
+                <div class="row-card">
+                    <div class="row-label">3. Комната (ТВ у лужи)<span class="row-hint">Число на ТВ в конце кровавого следа</span></div>
+                    <input type="number" min="1" max="9" class="input-digit" placeholder="1-9" value="${esc(saved.room || '')}" oninput="saveField('room', this.value)">
+                </div>
+            `;
+        }
+
+        // 5. Отравите лекарство
+        else if (m.scheme === 'poison') {
+            const count = currentPlayers === '1-2' ? 2 : 3;
+            for (let i = 1; i <= count; i++) {
+                container.innerHTML += `
+                    <div class="row-card">
+                        ${buildSelect(`sym_${i}`, SETS.B, saved[`sym_${i}`])}
+                        <input type="text" inputmode="numeric" maxlength="3" class="input-code" placeholder="000" autocomplete="off" value="${esc(saved[`code_${i}`] || '')}" oninput="saveField('code_${i}', this.value)">
+                    </div>
+                `;
+            }
+        }
+
+        // 6. Опустошите хранилище
+        else if (m.scheme === 'vault') {
+            const locs = [
+                { name: "Shipping Yard", fixed: "🔺 Треугольник (Triangle)" },
+                { name: "Chem-Co Laboratory", fixed: "💀 Череп (Skull)" },
+                { name: "Train Depot", choices: ["🌀 Спираль (Spiral)", "☀️ Солнце (Sun)", "⛤ Пентаграмма (Pentagram)"] }
+            ];
+            locs.forEach((l, idx) => {
+                const val = esc(saved[`vcode_${idx}`] || '');
+                const symHtml = l.fixed
+                    ? `<div class="row-label">${l.name}<span class="row-hint">${l.fixed}</span></div>`
+                    : `<div class="row-label">${l.name}<br>${buildSelect('train_sym', l.choices, saved.train_sym)}</div>`;
+                container.innerHTML += `
+                    <div class="row-card">
+                        ${symHtml}
+                        <input type="text" inputmode="numeric" maxlength="3" class="input-code" placeholder="000" autocomplete="off" value="${val}" oninput="saveField('vcode_${idx}', this.value)">
+                    </div>
+                `;
+            });
+        }
+
+        // 7. Вытащите из тюрьмы
+        else if (m.scheme === 'exfiltrate') {
+            const zones = ["WARDEN", "BLOCK B", "PIG FARM", "CORNFIELD"];
+            zones.forEach(z => {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">${z}</div>
+                        ${buildSelect(`zone_${z}`, SETS.A, saved[`zone_${z}`])}
+                    </div>
+                `;
+            });
+        }
+
+        // 8. Укротите надзирателя
+        else if (m.scheme === 'locksock') {
+            let digitsHtml = '';
+            for (let i = 1; i <= 4; i++) {
+                digitsHtml += `<input type="number" min="0" max="9" class="input-digit" placeholder="${i}" value="${esc(saved[`d_${i}`] || '')}" oninput="saveField('d_${i}', this.value)">`;
+            }
+
+            const valves = currentPlayers === '1-2' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            let valvesHtml = '';
+            valves.forEach(v => {
+                valvesHtml += `
+                    <div class="row-card" style="margin-bottom: 6px;">
+                        <div class="row-label">Вентиль ${v}</div>
+                        ${buildSelect(`valve_${v}`, ["Труба 1", "Труба 2", "Труба 3"], saved[`valve_${v}`])}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="section-block">
+                    <div class="section-block-title">Код двери надзирателя (пустая пирамида = 1-я)</div>
+                    <div class="digits-group">${digitsHtml}</div>
+                    <input type="text" placeholder="Заметки по камерам (напр. A102 - 1я)" style="width: 100%;" autocomplete="off" value="${esc(saved.cam_notes || '')}" oninput="saveField('cam_notes', this.value)">
+                </div>
+                <div class="section-block">
+                    <div class="section-block-title">Steam Flow (синие трубы со схемы в подвале)</div>
+                    ${valvesHtml}
+                </div>
+            `;
+        }
+
+        // 9. Ликвидируйте профсоюз
+        else if (m.scheme === 'liquidate') {
+            let seqHtml = '';
+            for (let i = 1; i <= 3; i++) {
+                seqHtml += `
+                    <div class="row-card" style="margin-bottom: 6px;">
+                        <div class="row-label">ТВ #${i}</div>
+                        ${buildSelect(`tv_${i}`, SETS.A, saved[`tv_${i}`])}
+                    </div>
+                `;
+            }
+
+            let digitsHtml = '';
+            for (let i = 1; i <= 4; i++) {
+                digitsHtml += `<input type="number" min="0" max="9" class="input-digit" placeholder="${i}" value="${esc(saved[`panic_${i}`] || '')}" oninput="saveField('panic_${i}', this.value)">`;
+            }
+
+            container.innerHTML = `
+                <div class="section-block">
+                    <div class="section-block-title">Часть 1: Порядок частот на воротах</div>
+                    ${seqHtml}
+                </div>
+                <div class="section-block">
+                    <div class="section-block-title">Часть 2: Код Паник-рума (пустой треугольник = 1-й)</div>
+                    <div class="digits-group">${digitsHtml}</div>
+                    <input type="text" placeholder="Заметки (Bedroom, Lounge, Game, Office...)" style="width: 100%;" autocomplete="off" value="${esc(saved.room_notes || '')}" oninput="saveField('room_notes', this.value)">
+                </div>
+            `;
+        }
+
+        // 10. Разрушьте район
+        else if (m.scheme === 'disrupt') {
+            const gates = ["Ворота 1: Rich District", "Ворота 2: Central High School", "Ворота 3: Выходной шаттл"];
+            gates.forEach((g, gIdx) => {
+                let rows = '';
+                for (let i = 1; i <= 3; i++) {
+                    const key = `g${gIdx}_s${i}`;
+                    rows += `
+                        <div class="row-card" style="margin-bottom: 6px;">
+                            <div class="row-label">Символ ${i}</div>
+                            ${buildSelect(key, SETS.A, saved[key])}
+                        </div>
+                    `;
+                }
+                container.innerHTML += `
+                    <div class="section-block">
+                        <div class="section-block-title">${g}</div>
+                        ${rows}
+                    </div>
+                `;
+            });
+        }
+
+        // 11. Раздавите секс-игрушки
+        else if (m.scheme === 'crush') {
+            const secs = [
+                { id: "A", hint: "Compactor Room / Elevator" },
+                { id: "B", hint: "Product Sorting / Toy Storage" },
+                { id: "C", hint: "Processing / Doll Assembly" },
+                { id: "D", hint: "Electrical / Recalled Products" },
+                { id: "E", hint: "East Shipping Dock" }
+            ];
+            secs.forEach(s => {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">Секция ${s.id}<span class="row-hint">${s.hint}</span></div>
+                        <input type="text" class="input-code" placeholder="${s.id}-000" autocomplete="off" value="${esc(saved[`sec_${s.id}`] || '')}" oninput="saveField('sec_${s.id}', this.value)">
+                        <input type="checkbox" style="width:20px; height:20px; accent-color:var(--accent);" ${saved[`sec_done_${s.id}`] ? 'checked' : ''} onchange="saveField('sec_done_${s.id}', this.checked)">
+                    </div>
+                `;
+            });
+        }
+
+        // 12. Извратите Футтермана
+        else if (m.scheme === 'futterman') {
+            const machines = currentPlayers === '1-2'
+                ? [
+                    { key: "A1", name: "Машина A (Wax / Воск)" },
+                    { key: "B1", name: "Машина B (Novelties)" },
+                    { key: "C1", name: "Машина C (Lubricant)" }
+                ]
+                : [
+                    { key: "A1", name: "Машина A (Wax) — Коробка 1" },
+                    { key: "A2", name: "Машина A (Wax) — Коробка 2" },
+                    { key: "B1", name: "Машина B (Novelties) — Коробка 1" },
+                    { key: "B2", name: "Машина B (Novelties) — Коробка 2" },
+                    { key: "C1", name: "Машина C (Lubricant)" }
+                ];
+            machines.forEach(mac => {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">${mac.name}</div>
+                        <input type="text" class="input-code" placeholder="A-000" autocomplete="off" value="${esc(saved[`mac_${mac.key}`] || '')}" oninput="saveField('mac_${mac.key}', this.value)">
+                        <input type="checkbox" style="width:20px; height:20px; accent-color:var(--accent);" ${saved[`mac_done_${mac.key}`] ? 'checked' : ''} onchange="saveField('mac_done_${mac.key}', this.checked)">
+                    </div>
+                `;
+            });
+        }
+
+        // 13. Отмените трансляцию
+        else if (m.scheme === 'broadcast') {
+            const lines = [
+                { id: "red", cls: "line-red", name: "Красная (Red)", letters: ["A","B","C","D","E"], nums: ["01","02","03","04","05"] },
+                { id: "green", cls: "line-green", name: "Зелёная (Green)", letters: ["F","G","H","I","J"], nums: ["11","12","13","14","15"] },
+                { id: "blue", cls: "line-blue", name: "Синяя (Blue)", letters: ["K","L","M","N","O"], nums: ["21","22","23","24","25"] }
+            ];
+            lines.forEach(l => {
+                container.innerHTML += `
+                    <div class="row-card ${l.cls}">
+                        <div class="row-label">${l.name}</div>
+                        ${buildSelect(`sb_${l.id}_l`, l.letters, saved[`sb_${l.id}_l`], "Буква")}
+                        ${buildSelect(`sb_${l.id}_n`, l.nums, saved[`sb_${l.id}_n`], "Число")}
+                    </div>
+                `;
+            });
+        }
+    }
+
+    // Вспомогательная функция для выпадающих списков
+    function buildSelect(fieldKey, options, selectedVal, placeholder = "— Выбрать —") {
+        let html = `<select onchange="saveField('${fieldKey}', this.value)">`;
+        html += `<option value="">${placeholder}</option>`;
+        options.forEach(opt => {
+            const sel = opt === selectedVal ? 'selected' : '';
+            html += `<option value="${esc(opt)}" ${sel}>${esc(opt)}</option>`;
+        });
+        html += `</select>`;
+        return html;
+    }
+
+    // === ЧЕК-ЛИСТЫ ===
+    function renderChecklist(m, saved) {
+        const clEl = document.getElementById('m-checklist');
+        if (!m.checklist || m.checklist.length === 0) {
+            clEl.style.display = 'none';
+            clEl.innerHTML = '';
+            return;
+        }
+
+        clEl.style.display = 'block';
+        clEl.innerHTML = '<div class="section-block-title">Чек-лист</div>';
+
+        m.checklist.forEach((text, idx) => {
+            const key = `chk_${idx}`;
+            const checked = saved[key] ? 'checked' : '';
+            clEl.innerHTML += `
+                <label class="check-item">
+                    <input type="checkbox" ${checked} onchange="saveField('${key}', this.checked)">
+                    <span>${text}</span>
+                </label>
+            `;
+        });
+    }
+
+    // === ЛОКАЛЬНОЕ ХРАНИЛИЩЕ ===
+    const ROOM_STORAGE_KEY = 'outlast_room_code';
+    const EDIT_GUARD_MS = 2000;
+
+    function loadData(missionId) {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(`outlast_note_${missionId}`));
+            return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveLocal(missionId, data) {
+        try {
+            localStorage.setItem(`outlast_note_${missionId}`, JSON.stringify(data));
+        } catch (e) {
+            // localStorage может быть недоступен (приватный режим и т.п.)
+        }
+    }
+
+    function normalizeMissionData(data) {
+        const out = {};
+        if (!data || typeof data !== 'object') return out;
+        Object.keys(data).forEach(k => {
+            const v = data[k];
+            if (v !== null && typeof v !== 'object') out[k] = v;
+        });
+        return out;
+    }
+
+    // === СОСТОЯНИЕ ОБЩЕЙ КОМНАТЫ ===
+    let firebaseApp = null;
+    let db = null;
+    let roomCode = null;
+    let roomMissionsRef = null;
+    let roomValueHandler = null;
+    let roomErrorHandler = null;
+    let roomListenerAttached = false;
+    let roomBusy = false;
+    let roomSyncError = false;
+
+    // Отметки последних локальных правок: не даём «отсталым» эхо из базы затереть то, что печатают прямо сейчас
+    const editMarks = {};   // "missionId/key" -> timestamp
+    const resetMarks = {};  // missionId -> timestamp
+    let refreshTimer = null;
+
+    function markEdit(missionId, key) {
+        editMarks[missionId + '/' + key] = Date.now();
+    }
+
+    function isRecentlyEdited(missionId, key) {
+        return Date.now() - (editMarks[missionId + '/' + key] || 0) < EDIT_GUARD_MS;
+    }
+
+    function isMissionRecentlyReset(missionId) {
+        return Date.now() - (resetMarks[missionId] || 0) < EDIT_GUARD_MS;
+    }
+
+    function clearEditMarks(missionId) {
+        const prefix = missionId + '/';
+        Object.keys(editMarks).forEach(k => {
+            if (k.indexOf(prefix) === 0) delete editMarks[k];
+        });
+        delete resetMarks[missionId];
+    }
+
+    // === ИНИЦИАЛИЗАЦИЯ FIREBASE ===
+    function isFirebaseConfigured() {
+        return typeof firebase !== 'undefined' &&
+            !!firebaseConfig.databaseURL &&
+            /^https?:\/\//i.test(firebaseConfig.databaseURL) &&
+            !/ВАШ|YOUR_|PASTE/i.test(firebaseConfig.databaseURL);
+    }
+
+    function initFirebase() {
+        if (db) return true;
+        if (!isFirebaseConfigured()) return false;
+        try {
+            firebaseApp = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(firebaseConfig);
+            db = firebase.database();
+            return true;
+        } catch (e) {
+            console.error('Ошибка инициализации Firebase:', e);
+            db = null;
+            return false;
+        }
+    }
+
+    function firebaseNotConfiguredText() {
+        if (typeof firebase === 'undefined') {
+            return 'Не удалось загрузить Firebase SDK. Проверьте подключение к интернету и обновите страницу.';
+        }
+        return 'Firebase не настроен: вставьте свой firebaseConfig в блок «FIREBASE CONFIG» в начале скрипта в index.html.';
+    }
+
+    function friendlyFirebaseError(err) {
+        const msg = (err && (err.message || err.code)) ? String(err.message || err.code) : String(err || '');
+        if (/permission_denied|PERMISSION_DENIED/i.test(msg)) {
+            return 'Нет доступа к базе данных. В Firebase Console → Realtime Database → Rules разрешите чтение и запись (например, ".read": true, ".write": true).';
+        }
+        if (/network|offline|unavailable/i.test(msg)) {
+            return 'Нет связи с Firebase. Проверьте интернет и databaseURL в конфиге.';
+        }
+        return 'Ошибка Firebase: ' + msg;
+    }
+
+    // === СОХРАНЕНИЕ ПОЛЕЙ ===
+    function saveField(key, value) {
+        if (!currentMissionId) return;
+        markEdit(currentMissionId, key);
+        const data = loadData(currentMissionId);
+        data[key] = value;
+        saveLocal(currentMissionId, data);
+        if (roomCode && roomMissionsRef) {
+            roomMissionsRef.child(currentMissionId).child(key).set(value).catch(err => {
+                console.error('Ошибка записи в базу:', err);
+                showRoomMessage(friendlyFirebaseError(err), 'error');
+            });
+        }
+    }
+
+    function resetCurrentMission() {
+        if (!currentMissionId) return;
+        const m = MISSIONS.find(x => x.id === currentMissionId);
+        const old = loadData(currentMissionId);
+        // помечаем старые поля, чтобы запоздавшие эхо из базы не вернули их обратно
+        Object.keys(old).forEach(k => markEdit(currentMissionId, k));
+        resetMarks[currentMissionId] = Date.now();
+        // сохраняем выбранный режим игроков, чтобы он не сбрасывался вместе с полями
+        const fresh = m.hasPlayers ? { players: currentPlayers } : {};
+        if (m.hasPlayers) markEdit(currentMissionId, 'players');
+        saveLocal(currentMissionId, fresh);
+        if (roomCode && roomMissionsRef) {
+            roomMissionsRef.child(currentMissionId).set(m.hasPlayers ? { players: currentPlayers } : null).catch(err => {
+                console.error('Ошибка сброса в базе:', err);
+                showRoomMessage(friendlyFirebaseError(err), 'error');
+            });
+        }
+        renderFields(m, fresh);
+        renderChecklist(m, fresh);
+        window.scrollTo(0, 0);
+    }
+
+    function goBack() {
+        currentMissionId = null;
+        document.getElementById('mission-screen').style.display = 'none';
+        document.getElementById('menu-screen').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    // === СИНХРОНИЗАЦИЯ КОМНАТЫ ===
+    // Перерисовка открытой миссии после прихода чужих изменений (с сохранением фокуса/каретки)
+    function refreshOpenMissionFromData() {
+        if (!currentMissionId) return;
+        const m = MISSIONS.find(x => x.id === currentMissionId);
+        if (!m) return;
+
+        const fieldsEl = document.getElementById('m-fields');
+        const active = document.activeElement;
+        let focusInfo = null;
+        if (active && fieldsEl.contains(active) && (active.tagName === 'INPUT' || active.tagName === 'SELECT')) {
+            const all = Array.from(fieldsEl.querySelectorAll('input, select'));
+            const idx = all.indexOf(active);
+            let start = null, end = null;
+            if (active.tagName === 'INPUT' && active.type !== 'checkbox') {
+                try { start = active.selectionStart; end = active.selectionEnd; } catch (e) {}
+            }
+            focusInfo = { idx: idx, start: start, end: end };
+        }
+
+        const saved = loadData(currentMissionId);
+        currentPlayers = saved.players || '1-2';
+        document.getElementById('player-toggle').style.display = m.hasPlayers ? 'flex' : 'none';
+        updatePlayerButtons();
+        renderFields(m, saved);
+        renderChecklist(m, saved);
+
+        if (focusInfo && focusInfo.idx >= 0) {
+            const all = Array.from(fieldsEl.querySelectorAll('input, select'));
+            const el = all[focusInfo.idx];
+            if (el) {
+                try {
+                    el.focus();
+                    if (focusInfo.start != null && el.setSelectionRange && el.type !== 'checkbox') {
+                        el.setSelectionRange(focusInfo.start, focusInfo.end);
+                    }
+                } catch (e) {}
+            }
+        }
+    }
+
+    function scheduleRefreshOpenMission() {
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+            refreshTimer = null;
+            refreshOpenMissionFromData();
+        }, 40);
+    }
+
+    // Пришло состояние комнаты из базы — вливаем его в локальные данные
+    function applyRemoteMissions(remote) {
+        if (!roomCode || !roomMissionsRef) return;
+        const pushes = []; // «догоняющие» записи, если наша локальная правка ещё свежее
+        let openChanged = false;
+
+        MISSIONS.forEach(m => {
+            const raw = remote ? remote[m.id] : null;
+            const rem = (raw && typeof raw === 'object') ? normalizeMissionData(raw) : {};
+            const local = loadData(m.id);
+            const merged = {};
+            let changed = false;
+
+            const allKeys = new Set([...Object.keys(local), ...Object.keys(rem)]);
+            allKeys.forEach(key => {
+                const inLocal = Object.prototype.hasOwnProperty.call(local, key);
+                const inRemote = Object.prototype.hasOwnProperty.call(rem, key);
+                const lv = local[key];
+                const rv = rem[key];
+
+                if (inLocal && inRemote && lv === rv) {
+                    merged[key] = lv;
+                    return;
+                }
+
+                const localIsFresh = isRecentlyEdited(m.id, key) || (!inLocal && isMissionRecentlyReset(m.id));
+                if (localIsFresh) {
+                    // локальная правка (или сброс) ещё «в полёте» — оставляем локальный вариант
+                    if (inLocal) {
+                        merged[key] = lv;
+                        if (!inRemote || rv !== lv) pushes.push({ id: m.id, key: key, value: lv });
+                    } else {
+                        pushes.push({ id: m.id, key: key, remove: true });
+                    }
+                    return;
+                }
+
+                // Побеждает база
+                if (inRemote) {
+                    merged[key] = rv;
+                    changed = true;
+                } else {
+                    // в базе поле удалено (например, кто-то сбросил миссию)
+                    changed = true;
+                }
+            });
+
+            if (changed) {
+                saveLocal(m.id, merged);
+                if (m.id === currentMissionId) openChanged = true;
+            }
+        });
+
+        pushes.forEach(p => {
+            if (!roomCode || !roomMissionsRef) return;
+            const ref = roomMissionsRef.child(p.id).child(p.key);
+            const promise = p.remove ? ref.remove() : ref.set(p.value);
+            promise.catch(err => console.error('Ошибка синхронизации поля:', err));
+        });
+
+        if (openChanged) scheduleRefreshOpenMission();
+    }
+
+    function detachRoomListener() {
+        if (roomMissionsRef && roomListenerAttached && roomValueHandler) {
+            try { roomMissionsRef.off('value', roomValueHandler); } catch (e) {}
+        }
+        roomMissionsRef = null;
+        roomValueHandler = null;
+        roomErrorHandler = null;
+        roomListenerAttached = false;
+    }
+
+    function attachRoomListener() {
+        if (!db || !roomCode) return;
+        detachRoomListener();
+        roomMissionsRef = db.ref(`rooms/${roomCode}/missions`);
+        roomValueHandler = snapshot => {
+            if (!roomCode) return;
+            if (roomSyncError) {
+                roomSyncError = false;
+                setRoomStatus('Синхронизация активна', 'ok');
+            }
+            applyRemoteMissions(snapshot.val() || {});
+        };
+        roomErrorHandler = err => {
+            console.error('Ошибка подписки на комнату:', err);
+            roomSyncError = true;
+            setRoomStatus('Ошибка синхронизации — проверьте доступ к базе', 'err');
+            showRoomMessage(friendlyFirebaseError(err), 'error');
+        };
+        roomMissionsRef.on('value', roomValueHandler, roomErrorHandler);
+        roomListenerAttached = true;
+    }
+
+    async function enterRoom(code, roomData, options = {}) {
+        detachRoomListener();
+        const remoteMissions = (roomData && roomData.missions && typeof roomData.missions === 'object') ? roomData.missions : {};
+        const upload = {};
+
+        MISSIONS.forEach(m => {
+            const raw = remoteMissions[m.id];
+            const hasRemote = raw && typeof raw === 'object';
+            const local = loadData(m.id);
+            clearEditMarks(m.id);
+            if (hasRemote) {
+                // в комнате уже есть данные по миссии — берём их
+                saveLocal(m.id, normalizeMissionData(raw));
+            } else if (Object.keys(local).length > 0) {
+                // локальные заметки, которых ещё нет в комнате, — загружаем в общую базу
+                upload[m.id] = normalizeMissionData(local);
+            } else {
+                saveLocal(m.id, {});
+            }
+        });
+
+        if (Object.keys(upload).length > 0 && db) {
+            await db.ref(`rooms/${code}/missions`).update(upload);
+        }
+
+        roomCode = code;
+        roomSyncError = false;
+        try { localStorage.setItem(ROOM_STORAGE_KEY, code); } catch (e) {}
+
+        attachRoomListener();
+        updateRoomUI();
+        if (currentMissionId) {
+            refreshOpenMissionFromData();
+        } else {
+            window.scrollTo(0, 0);
+        }
+        return true;
+    }
+
+    async function createRoom() {
+        if (roomBusy) return;
+        if (!initFirebase()) {
+            showRoomMessage(firebaseNotConfiguredText(), 'warning');
+            return;
+        }
+        const btn = document.getElementById('btn-create-room');
+        const oldText = btn.textContent;
+        roomBusy = true;
+        btn.disabled = true;
+        btn.textContent = 'Создание...';
+        try {
+            let code = null;
+            for (let attempt = 0; attempt < 15; attempt++) {
+                const candidate = String(Math.floor(1000 + Math.random() * 9000));
+                const snap = await db.ref(`rooms/${candidate}`).once('value');
+                if (!snap.exists()) { code = candidate; break; }
+            }
+            if (!code) throw new Error('Не удалось подобрать свободный код. Попробуйте ещё раз.');
+
+            const missions = {};
+            MISSIONS.forEach(m => {
+                const data = loadData(m.id);
+                if (Object.keys(data).length > 0) missions[m.id] = data;
+            });
+
+            await db.ref(`rooms/${code}`).set({ missions: missions, createdAt: Date.now() });
+            await enterRoom(code, { missions: missions }, { silent: true });
+            showRoomMessage(`Комната ${code} создана! Передайте код друзьям — теперь всё, что вы вводите, видно всем участникам.`, 'success');
+        } catch (e) {
+            console.error('Не удалось создать комнату:', e);
+            showRoomMessage(friendlyFirebaseError(e), 'error');
+        } finally {
+            roomBusy = false;
+            btn.disabled = false;
+            btn.textContent = oldText;
+        }
+    }
+
+    async function joinRoom(code) {
+        if (roomBusy) return;
+        if (!/^\d{4}$/.test(code)) {
+            showRoomMessage('Введите 4-значный код комнаты (только цифры).', 'error');
+            return;
+        }
+        if (!initFirebase()) {
+            showRoomMessage(firebaseNotConfiguredText(), 'warning');
+            return;
+        }
+        const btn = document.getElementById('btn-join-room');
+        const oldText = btn.textContent;
+        roomBusy = true;
+        btn.disabled = true;
+        btn.textContent = 'Вход...';
+        try {
+            const snap = await db.ref(`rooms/${code}`).once('value');
+            if (!snap.exists()) {
+                showRoomMessage(`Комната ${code} не найдена. Проверьте код или создайте новую комнату.`, 'error');
+                return;
+            }
+            await enterRoom(code, snap.val() || {}, { silent: true });
+            const input = document.getElementById('room-code-input');
+            if (input) input.value = '';
+            showRoomMessage(`Вы подключились к комнате ${code}. Данные синхронизируются в реальном времени.`, 'success');
+        } catch (e) {
+            console.error('Не удалось войти в комнату:', e);
+            showRoomMessage(friendlyFirebaseError(e), 'error');
+        } finally {
+            roomBusy = false;
+            btn.disabled = false;
+            btn.textContent = oldText;
+        }
+    }
+
+    function joinRoomFromInput() {
+        const input = document.getElementById('room-code-input');
+        const code = (input && input.value ? input.value : '').trim();
+        joinRoom(code);
+    }
+
+    function leaveRoom() {
+        if (!roomCode) return;
+        detachRoomListener();
+        roomCode = null;
+        roomSyncError = false;
+        Object.keys(editMarks).forEach(k => delete editMarks[k]);
+        Object.keys(resetMarks).forEach(k => delete resetMarks[k]);
+        try { localStorage.removeItem(ROOM_STORAGE_KEY); } catch (e) {}
+        updateRoomUI();
+        showRoomMessage('Вы отключились от комнаты. Введённые данные остались сохранёнными на этом устройстве.', 'info');
+    }
+
+    async function autoRejoin() {
+        let savedCode = null;
+        try { savedCode = localStorage.getItem(ROOM_STORAGE_KEY); } catch (e) {}
+        if (!savedCode || !/^\d{4}$/.test(savedCode) || !db) return;
+        try {
+            const snap = await db.ref(`rooms/${savedCode}`).once('value');
+            if (!snap.exists()) {
+                try { localStorage.removeItem(ROOM_STORAGE_KEY); } catch (e) {}
+                return;
+            }
+            if (roomCode) return;
+            await enterRoom(savedCode, snap.val() || {}, { silent: true });
+        } catch (e) {
+            console.warn('Не удалось автоматически переподключиться к комнате:', e);
+        }
+    }
+
+    // === ИНТЕРФЕЙС КОМНАТЫ ===
+    function setRoomStatus(text, cls) {
+        const el = document.getElementById('room-status');
+        if (!el) return;
+        el.textContent = text || 'Синхронизация активна';
+        el.className = 'room-status' + (cls ? ' ' + cls : '');
+    }
+
+    function clearRoomMessage() {
+        const el = document.getElementById('room-msg');
+        if (!el) return;
+        el.style.display = 'none';
+        el.textContent = '';
+    }
+
+    function showRoomMessage(text, type = 'info') {
+        const el = document.getElementById('room-msg');
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'room-msg ' + type;
+        el.style.display = 'block';
+    }
+
+    function updateRoomUI() {
+        const connected = !!roomCode;
+        const fab = document.getElementById('room-fab');
+        const fabText = document.getElementById('room-fab-text');
+        const banner = document.getElementById('room-banner');
+        const bannerCode = document.getElementById('room-banner-code');
+        const disc = document.getElementById('room-disconnected');
+        const conn = document.getElementById('room-connected');
+        const codeBig = document.getElementById('room-code-big');
+
+        if (fab) fab.classList.toggle('connected', connected);
+        if (fabText) fabText.textContent = connected ? `🔗 Комната ${roomCode}` : '🔗 Подключиться';
+        if (banner) banner.style.display = connected ? 'flex' : 'none';
+        if (bannerCode) bannerCode.textContent = connected ? roomCode : '0000';
+        if (disc) disc.style.display = connected ? 'none' : 'block';
+        if (conn) conn.style.display = connected ? 'block' : 'none';
+        if (codeBig) codeBig.textContent = connected ? roomCode : '0000';
+        if (connected) {
+            setRoomStatus(
+                roomSyncError ? 'Ошибка синхронизации — проверьте доступ к базе' : 'Синхронизация активна',
+                roomSyncError ? 'err' : 'ok'
+            );
+        }
+    }
+
+    function openRoomModal() {
+        const modal = document.getElementById('room-modal');
+        if (!modal) return;
+        modal.classList.add('open');
+        updateRoomUI();
+        if (!roomCode) {
+            if (!initFirebase()) showRoomMessage(firebaseNotConfiguredText(), 'warning');
+            else clearRoomMessage();
+        } else {
+            clearRoomMessage();
+        }
+    }
+
+    function closeRoomModal() {
+        const modal = document.getElementById('room-modal');
+        if (modal) modal.classList.remove('open');
+    }
+
+    function copyRoomCode() {
+        if (!roomCode) return;
+        const code = roomCode;
+        const done = () => {
+            const bannerBtn = document.getElementById('btn-banner-copy');
+            if (bannerBtn) {
+                bannerBtn.textContent = '✓ Скопировано';
+                setTimeout(() => { bannerBtn.textContent = 'Копировать код'; }, 1500);
+            }
+            const modal = document.getElementById('room-modal');
+            if (modal && modal.classList.contains('open')) {
+                showRoomMessage(`Код ${code} скопирован в буфер обмена.`, 'success');
+            }
+        };
+        const fallback = () => {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = code;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                done();
+            } catch (e) {
+                showRoomMessage(`Не удалось скопировать автоматически. Код комнаты: ${code}`, 'info');
+            }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(done).catch(fallback);
+        } else {
+            fallback();
+        }
+    }
+
+    // Запуск при загрузке
+    renderMenu();
+    initFirebase();
+    updateRoomUI();
+    autoRejoin();
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeRoomModal();
+    });
+</script>
+
+</body>
+</html>
