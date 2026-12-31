@@ -3,19 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Outlast Trials — Блокнот (П1)</title>
-    <link rel="icon" href="data:,">
+    <title>TOT_Helper</title>
+    <link rel="icon" type="image/png" href="Images/icon.png">
     <style>
         :root {
-            --bg-main: #121212;
-            --bg-card: #1e1e1e;
-            --bg-input: #2a2a2a;
-            --border: #333333;
-            --accent: #9ccc65; /* Зеленый ПНВ */
-            --accent-hover: #aed581;
-            --danger: #c62828;
-            --text-main: #e0e0e0;
-            --text-muted: #9e9e9e;
+            /* Новогодняя тёмная тема (Outlast Winter, из style.css) */
+            --bg-main: #0d1117;
+            --bg-card: #161f2c;
+            --bg-input: #0d131a;
+            --border: #2b4159;
+            --accent: #ffd54f;
+            --accent-hover: #ffe082;
+            --danger: #b71c1c;
+            --text-main: #e6edf3;
+            --text-muted: #9fb3c8;
             --badge-mk: #2e7d32;
             --badge-i: #1565c0;
         }
@@ -26,6 +27,8 @@
 
         body {
             background-color: var(--bg-main);
+            background-image: radial-gradient(circle at top, #172736 0%, #0d1117 100%);
+            background-attachment: fixed;
             color: var(--text-main);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
@@ -33,6 +36,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            min-height: 100vh;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -48,12 +52,19 @@
             margin: 10px 0 20px;
             text-transform: uppercase;
             letter-spacing: 1px;
+            text-shadow: 0 0 12px rgba(255, 213, 79, 0.35);
+        }
+
+        /* Ёлочка рядом с главным заголовком */
+        h1::before {
+            content: "🎄 ";
         }
 
         h2 {
             color: var(--accent);
             font-size: 20px;
             margin: 0 0 5px;
+            text-shadow: 0 0 12px rgba(255, 213, 79, 0.35);
         }
 
         .subtitle {
@@ -145,20 +156,21 @@
 
         .mission-card {
             background-color: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
             padding: 12px 15px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transition: border-color 0.2s, transform 0.1s;
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
         }
 
         .mission-card:hover {
-            border-color: var(--accent);
-            transform: translateX(3px);
+            border-color: #4dd0e1;
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(77, 208, 225, 0.25);
         }
 
         .mission-info {
@@ -175,6 +187,13 @@
         .mission-name-en {
             font-size: 12px;
             color: var(--text-muted);
+        }
+
+        .mission-wip {
+            font-size: 11px;
+            font-weight: bold;
+            color: #ffb74d;
+            margin-top: 2px;
         }
 
         .badge {
@@ -196,14 +215,27 @@
         }
 
         .note-box {
-            background-color: #1a2216;
+            background-color: #142230;
             border-left: 3px solid var(--accent);
             padding: 10px 12px;
             border-radius: 4px;
             font-size: 13px;
             line-height: 1.4;
             margin-bottom: 15px;
-            color: #dcedc8;
+            color: #dbe9f7;
+        }
+
+        /* Плашка «миссия в разработке» */
+        .wip-badge {
+            background-color: #3a2a0a;
+            border: 1px solid #b26a00;
+            border-left: 3px solid #ffb74d;
+            color: #ffcc80;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;
         }
 
         /* Переключатель игроков */
@@ -314,7 +346,7 @@
         input[type="text"], input[type="number"], select {
             background-color: var(--bg-input);
             color: #fff;
-            border: 1px solid #555;
+            border: 1px solid #3c5a78;
             border-radius: 5px;
             padding: 8px 10px;
             font-size: 16px;
@@ -334,6 +366,7 @@
 
         input:focus, select:focus {
             border-color: var(--accent);
+            box-shadow: 0 0 8px rgba(255, 213, 79, 0.3);
         }
 
         .input-code {
@@ -357,9 +390,17 @@
             margin: 15px 0;
         }
 
+        .big-check {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
         /* Секции и блоки */
         .section-block {
-            background-color: #181818;
+            background-color: #111a25;
             border: 1px solid var(--border);
             border-radius: 8px;
             padding: 12px;
@@ -424,7 +465,7 @@
             opacity: 0.85;
         }
 
-        .btn-back { background-color: #424242; color: #fff; }
+        .btn-back { background-color: #264653; color: #fff; }
         .btn-reset { background-color: var(--danger); color: #fff; }
 
         /* Цвета линий Switchboard */
@@ -553,8 +594,8 @@
             max-width: 420px;
             max-height: 92vh;
             overflow-y: auto;
-            background-color: #1b1b1b;
-            border: 1px solid #3a3a3a;
+            background-color: #141d2a;
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 18px;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
@@ -586,7 +627,7 @@
 
         .modal-close:hover {
             color: #fff;
-            background-color: #2a2a2a;
+            background-color: #223247;
         }
 
         .modal-text {
@@ -681,7 +722,7 @@
             letter-spacing: 10px;
             text-align: center;
             color: var(--accent);
-            background-color: #121212;
+            background-color: #0d131a;
             border: 1px dashed #4c7a2e;
             border-radius: 10px;
             padding: 14px 12px 14px 22px;
@@ -721,7 +762,7 @@
 
     <!-- ГЛАВНОЕ МЕНЮ -->
     <div id="menu-screen">
-        <h1>Outlast Trials — Блокнот (П1)</h1>
+        <h1>Кооп-блокнот. Outlast Trials</h1>
         <div class="search-box">
             <span class="search-icon">🔍</span>
             <input type="text" id="mission-search" placeholder="Поиск миссий..." autocomplete="off"
@@ -737,6 +778,7 @@
     <div id="mission-screen">
         <h2 id="m-title"></h2>
         <div class="subtitle" id="m-subtitle"></div>
+        <div class="wip-badge" id="m-wip" style="display: none;"></div>
         <div class="note-box" id="m-note"></div>
 
         <!-- Переключатель игроков (показывается только где нужно) -->
@@ -845,10 +887,10 @@
         "Полицейский участок (Police Station)",
         "Приют (Orphanage)",
         "Парк развлечений (Fun Park)",
-        "Фабрика игрушек (Toy Factory)",
         "Здание суда (Courthouse)",
+        "Фабрика игрушек (Toy Factory)",
         "Пристань (The Docks)",
-        "Город (Downtown)",
+        "Центр города (Downtown)",
         "Пригород (The Suburbs)",
         "Торговый центр (Shopping Mall)",
         "Курорт (Resort)",
@@ -856,9 +898,42 @@
         "Тюремная ферма (Prison Farm)"
     ];
 
-    // === БАЗА ДАННЫХ 13 ОБЯЗАТЕЛЬНЫХ МИССИЙ (П1) ===
+    // === БАЗА ДАННЫХ МИССИЙ (П1) ===
     // Чек-лист (checklist) есть только у «Извратите Футтермана», у остальных миссий он не выводится.
+    // wip — подпись «миссия в разработке» (показывается под названием в меню и на экране миссии).
     const MISSIONS = [
+        // --- Полицейский участок ---
+        {
+            id: "police",
+            titleRu: "Обучить полицейского",
+            titleEn: "Train the Police",
+            location: "Полицейский участок (Police Station)",
+            type: "МК",
+            scheme: "police",
+            note: "Для каждого ключа выберите этаж, на котором находятся закрытые им комнаты: верхние этажи, первый этаж или этаж G."
+        },
+
+        // --- Приют ---
+        {
+            id: "gather",
+            titleRu: "Соберите детей божьих",
+            titleEn: "Gather the Children of God",
+            location: "Приют (Orphanage)",
+            type: "МК",
+            scheme: "gather",
+            note: "Отметьте галочкой общежитие, когда ребёнок из него собран."
+        },
+        {
+            id: "reunite",
+            titleRu: "Воссоедините семью",
+            titleEn: "Reunite the Family",
+            location: "Приют (Orphanage)",
+            type: "МК",
+            scheme: "reunite",
+            note: "Запишите символы ключей 1 и 2."
+        },
+
+        // --- Здание суда ---
         {
             id: "sentence",
             titleRu: "Приговорите осуждённого",
@@ -868,6 +943,28 @@
             scheme: "sentence",
             note: "Треугольник — центральный ТВ (всегда вводится первым). Остальные 4 проекции — в крыльях Office и Judicial (по 2 на крыло)."
         },
+        {
+            id: "tilt",
+            titleRu: "Склоните весы правосудия",
+            titleEn: "Tilt the Scales of Justice",
+            location: "Здание суда (Courthouse)",
+            type: "МК",
+            scheme: "tilt",
+            wip: "миссия в разработке",
+            note: "Для крыльев Office Wing и Judicial Wing отметьте, где стоит «Голова» (или оставьте пусто). В каждом крыле по 2 комбобокса."
+        },
+        {
+            id: "bribe",
+            titleRu: "Подкупите судей",
+            titleEn: "Bribe the Judges",
+            location: "Здание суда (Courthouse)",
+            type: "МК",
+            scheme: "bribe",
+            wip: "миссия в разработке",
+            note: "Для каждого судьи выберите символ и локацию: Judicial Wing, Office Wing или Back Entrance."
+        },
+
+        // --- Парк развлечений ---
         {
             id: "beguile",
             titleRu: "Одурачьте детей",
@@ -883,9 +980,12 @@
             titleEn: "Win the Truth",
             location: "Парк развлечений (Fun Park)",
             type: "МК",
+            hasPlayers: true,
             scheme: "wintruth",
-            note: "Раунды 2 и 3, в каждом по 3 комнаты. Ищите в указанных комнатах таблички с нужным символом и складывайте их числа. Ответ по каждой комнате — цифра от 1 до 9."
+            note: "Раунды 2 и 3. Для 1–2 игроков — по 3 комнаты в раунде, для 3–4 игроков — по 4 комнаты. Ищите в указанных комнатах таблички с нужным символом и складывайте их числа. Ответ по каждой комнате — цифра от 1 до 9."
         },
+
+        // --- Курорт ---
         {
             id: "murder",
             titleRu: "Разгадайте убийство",
@@ -895,6 +995,8 @@
             scheme: "murder",
             note: "Блок 1 — исходные данные из первой локации (Лодж): оружие в витрине и части тела манекена. Блок 2 — что найдено: номер комнаты (ТВ у лужи в конце кровавого следа, остерегайтесь ложных следов), нужное оружие (какого из 6 нет в витринах Weapon Room) и убийца (номер манекена в Лобби с такими же частями тела)."
         },
+
+        // --- Пристань ---
         {
             id: "poison",
             titleRu: "Отравите лекарство",
@@ -914,25 +1016,19 @@
             scheme: "vault",
             note: "Локации фиксированы: Shipping Yard → Треугольник, Chem-Co Lab → Череп, Train Depot → Спираль, Солнце или Пентаграмма."
         },
+
+        // --- Центр города ---
         {
-            id: "exfiltrate",
-            titleRu: "Вытащите из тюрьмы",
-            titleEn: "Exfiltrate the Prison",
-            location: "Тюремная ферма (Prison Farm)",
+            id: "disease",
+            titleRu: "Распространите болезнь",
+            titleEn: "Spread the Disease",
+            location: "Центр города (Downtown)",
             type: "МК",
-            scheme: "exfiltrate",
-            note: "Доведите прогресс Capture Protocol до 100% в каждой из 4 зон, чтобы увидеть символ на ТВ, затем введите их в кабинете надзирателя."
+            scheme: "disease",
+            note: "Для каждой банки выберите локацию: Snack Bar, Fire Station, Bank Vault, Speakeasy, Centrale, Electric Room или Old Subway."
         },
-        {
-            id: "locksock",
-            titleRu: "Укротите надзирателя",
-            titleEn: "Locksock the Warden",
-            location: "Тюремная ферма (Prison Farm)",
-            type: "И",
-            hasPlayers: true,
-            scheme: "locksock",
-            note: "Код двери: 4 цифры в камерах (по 2 в Блоке A и B). Порядок по заполненности пирамиды (пустая = 1-я). Steam Flow: запомните синие номера труб на схеме в подвале."
-        },
+
+        // --- Пригород ---
         {
             id: "liquidate",
             titleRu: "Ликвидируйте профсоюз",
@@ -951,6 +1047,28 @@
             scheme: "disrupt",
             note: "Ворота 2 (Central High School) и Ворота 3 (Выходной шаттл). Запускайте Faulty Generator, чтобы увидеть символы на боксах под УФ. Каждый генератор питает 3 бокса."
         },
+        {
+            id: "legacy",
+            titleRu: "Уничтожьте наследие",
+            titleEn: "Eliminate the Legacy",
+            location: "Пригород (The Suburbs)",
+            type: "МК",
+            scheme: "legacy",
+            note: "Выберите, по чему бить: аккумулятор, педали, глушитель, топливо, шина или дверь."
+        },
+
+        // --- Торговый центр ---
+        {
+            id: "scandal",
+            titleRu: "Сфабрикуйте скандал",
+            titleEn: "Fabricate the Scandal",
+            location: "Торговый центр (Shopping Mall)",
+            type: "МК",
+            scheme: "scandal",
+            note: "Запишите магазин для каждой из трёх Арора: красной, синей и зелёной."
+        },
+
+        // --- Фабрика игрушек ---
         {
             id: "crush",
             titleRu: "Раздавите секс-игрушки",
@@ -972,6 +1090,18 @@
             checklist: ["Foreman Key A найден", "Foreman Key B найден", "Foreman Key C найден"]
         },
         {
+            id: "flatten",
+            titleRu: "Раздавите бригадира",
+            titleEn: "Flatten the Foreman",
+            location: "Фабрика игрушек (Toy Factory)",
+            type: "МК",
+            scheme: "flatten",
+            wip: "миссия в разработке, требует проверки",
+            note: "Для каждой секции (A–D) выберите вариант из выпадающего списка."
+        },
+
+        // --- Телестудия ---
+        {
             id: "broadcast",
             titleRu: "Отмените трансляцию",
             titleEn: "Cancel the Broadcast",
@@ -979,6 +1109,27 @@
             type: "МК",
             scheme: "broadcast",
             note: "В каждой линии (цвете) строго 1 буква и 1 цифра. 1 буква + 1 цифра всегда в Studio 5; остальные 4 части — в 4 зонах из ТВ (идите по следам краски от манекенов)."
+        },
+
+        // --- Тюремная ферма ---
+        {
+            id: "exfiltrate",
+            titleRu: "Вытащите из тюрьмы",
+            titleEn: "Exfiltrate the Prison",
+            location: "Тюремная ферма (Prison Farm)",
+            type: "МК",
+            scheme: "exfiltrate",
+            note: "Доведите прогресс Capture Protocol до 100% в каждой из 4 зон, чтобы увидеть символ на ТВ, затем введите их в кабинете надзирателя."
+        },
+        {
+            id: "locksock",
+            titleRu: "Укротите надзирателя",
+            titleEn: "Locksock the Warden",
+            location: "Тюремная ферма (Prison Farm)",
+            type: "И",
+            hasPlayers: true,
+            scheme: "locksock",
+            note: "Код двери: 4 цифры в камерах (по 2 в Блоке A и B). Порядок по заполненности пирамиды (пустая = 1-я). Steam Flow: запомните синие номера труб на схеме в подвале."
         }
     ];
 
@@ -1001,7 +1152,7 @@
 
     function missionMatchesSearch(m, query) {
         if (!query) return true;
-        const haystack = normalizeSearch([m.titleRu, m.titleEn, m.location, m.type, m.note || '', m.id].join(' '));
+        const haystack = normalizeSearch([m.titleRu, m.titleEn, m.location, m.type, m.note || '', m.wip || '', m.id].join(' '));
         // Все слова из запроса должны найтись (в любом порядке)
         return query.split(/\s+/).every(part => haystack.includes(part));
     }
@@ -1062,6 +1213,7 @@
                 card.innerHTML = `
                     <div class="mission-info">
                         <span class="mission-name-ru">${m.titleRu}</span>
+                        ${m.wip ? `<span class="mission-wip">⚠ ${m.wip}</span>` : ''}
                         <span class="mission-name-en">${m.titleEn}</span>
                     </div>
                     <span class="badge ${badgeClass}">${m.type}</span>
@@ -1084,6 +1236,16 @@
         document.getElementById('mission-screen').style.display = 'block';
         document.getElementById('m-title').innerText = m.titleRu;
         document.getElementById('m-subtitle').innerText = `${m.titleEn} · ${m.location} · ${m.type}`;
+        const wipEl = document.getElementById('m-wip');
+        if (wipEl) {
+            if (m.wip) {
+                wipEl.textContent = '⚠ ' + m.wip;
+                wipEl.style.display = 'block';
+            } else {
+                wipEl.textContent = '';
+                wipEl.style.display = 'none';
+            }
+        }
         document.getElementById('m-note').innerText = m.note;
 
         // Переключатель игроков
@@ -1146,10 +1308,12 @@
 
         // 3. Выиграйте правду
         else if (m.scheme === 'wintruth') {
-            // Только раунды 2 и 3 (раунд 1 — обучение в шатре), в каждом по 3 комнаты
+            // Только раунды 2 и 3 (раунд 1 — обучение в шатре).
+            // 1–2 игрока — по 3 комнаты в раунде, 3–4 игрока — по 4 комнаты в раунде.
+            const roomsCount = currentPlayers === '1-2' ? 3 : 4;
             for (let r = 2; r <= 3; r++) {
                 let rowsHtml = '';
-                for (let c = 1; c <= 3; c++) {
+                for (let c = 1; c <= roomsCount; c++) {
                     const key = `r${r}_c${c}`;
                     rowsHtml += `
                         <div class="row-card" style="margin-bottom: 6px;">
@@ -1418,6 +1582,148 @@
                         <div class="row-label">${l.name}</div>
                         ${buildSelect(`sb_${l.id}_l`, l.letters, saved[`sb_${l.id}_l`], "Буква")}
                         ${buildSelect(`sb_${l.id}_n`, l.nums, saved[`sb_${l.id}_n`], "Число")}
+                    </div>
+                `;
+            });
+        }
+
+        // 14. Обучить полицейского
+        else if (m.scheme === 'police') {
+            const floors = ["Верхние этажи", "Первый этаж", "Этаж G"];
+            SETS.A.forEach((sym, idx) => {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">${sym}<span class="row-hint">Этаж с комнатами, закрытыми этим ключом</span></div>
+                        ${buildSelect(`floor_${idx}`, floors, saved[`floor_${idx}`])}
+                    </div>
+                `;
+            });
+        }
+
+        // 15. Соберите детей божьих
+        else if (m.scheme === 'gather') {
+            const dorms = [
+                { key: "dorm_boys", name: "The Boys Dorm" },
+                { key: "dorm_girls", name: "The Girls Dorm" },
+                { key: "dorm_infants", name: "The Infants Dorm" }
+            ];
+            dorms.forEach(d => {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">${d.name}<span class="row-hint">Ребёнок собран</span></div>
+                        <input type="checkbox" class="big-check" ${saved[d.key] ? 'checked' : ''} onchange="saveField('${d.key}', this.checked)">
+                    </div>
+                `;
+            });
+        }
+
+        // 16. Воссоедините семью
+        else if (m.scheme === 'reunite') {
+            for (let i = 1; i <= 2; i++) {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">Ключ ${i}</div>
+                        ${buildSelect(`key_${i}`, SETS.A, saved[`key_${i}`])}
+                    </div>
+                `;
+            }
+        }
+
+        // 17. Склоните весы правосудия
+        else if (m.scheme === 'tilt') {
+            const headOptions = ["Голова"];
+            const wings = [
+                { key: "office", name: "Office Wing" },
+                { key: "judicial", name: "Judicial Wing" }
+            ];
+            wings.forEach(w => {
+                let rows = '';
+                for (let i = 1; i <= 2; i++) {
+                    const key = `${w.key}_${i}`;
+                    rows += `
+                        <div class="row-card" style="margin-bottom: 6px;">
+                            <div class="row-label">Комбобокс ${i}</div>
+                            ${buildSelect(key, headOptions, saved[key])}
+                        </div>
+                    `;
+                }
+                container.innerHTML += `
+                    <div class="section-block">
+                        <div class="section-block-title">${w.name}</div>
+                        ${rows}
+                    </div>
+                `;
+            });
+        }
+
+        // 18. Подкупите судей
+        else if (m.scheme === 'bribe') {
+            const judgeLocs = ["Judicial Wing", "Office Wing", "Back Entrance"];
+            for (let i = 1; i <= 3; i++) {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">Судья ${i}</div>
+                        ${buildSelect(`judge${i}_sym`, SETS.A, saved[`judge${i}_sym`], "Символ")}
+                        ${buildSelect(`judge${i}_loc`, judgeLocs, saved[`judge${i}_loc`], "Локация")}
+                    </div>
+                `;
+            }
+        }
+
+        // 19. Раздавите бригадира
+        else if (m.scheme === 'flatten') {
+            const sections = [
+                { key: "section_a", name: "Section A", options: ["Storage", "Operations", "Breakroom", "Call Center"] },
+                { key: "section_b", name: "Section B", options: ["Men's Showers", "Women's Showers", "Archives", "Workshop"] },
+                { key: "section_c", name: "Section C", options: ["Infirmary", "Maintenance", "Foreman's Office"] },
+                { key: "section_d", name: "Section D", options: ["Office", "Bathroom", "Mezzanine"] }
+            ];
+            sections.forEach(s => {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">${s.name}</div>
+                        ${buildSelect(s.key, s.options, saved[s.key])}
+                    </div>
+                `;
+            });
+        }
+
+        // 20. Распространите болезнь
+        else if (m.scheme === 'disease') {
+            const jarLocs = ["Snack Bar", "Fire Station", "Bank Vault", "Speakeasy", "Centrale", "Electric Room", "Old Subway"];
+            for (let i = 1; i <= 3; i++) {
+                container.innerHTML += `
+                    <div class="row-card">
+                        <div class="row-label">Банка ${i}</div>
+                        ${buildSelect(`jar_${i}`, jarLocs, saved[`jar_${i}`])}
+                    </div>
+                `;
+            }
+        }
+
+        // 21. Уничтожьте наследие
+        else if (m.scheme === 'legacy') {
+            const targets = ["Аккумулятор", "Педали", "Глушитель", "Топливо", "Шина", "Дверь"];
+            container.innerHTML += `
+                <div class="row-card">
+                    <div class="row-label">Бить по</div>
+                    ${buildSelect('hit_target', targets, saved.hit_target)}
+                </div>
+            `;
+        }
+
+        // 22. Сфабрикуйте скандал
+        else if (m.scheme === 'scandal') {
+            const aroras = [
+                { key: "arora_red", name: "Арора красная", cls: "line-red" },
+                { key: "arora_blue", name: "Арора синяя", cls: "line-blue" },
+                { key: "arora_green", name: "Арора зеленая", cls: "line-green" }
+            ];
+            aroras.forEach(a => {
+                container.innerHTML += `
+                    <div class="row-card ${a.cls}">
+                        <div class="row-label">${a.name}</div>
+                        <input type="text" placeholder="Магазин..." style="flex: 1; min-width: 150px;" autocomplete="off" value="${esc(saved[a.key] || '')}" oninput="saveField('${a.key}', this.value)">
                     </div>
                 `;
             });
@@ -2015,6 +2321,65 @@
         if (e.key === 'Escape') closeRoomModal();
     });
 </script>
+<!-- Новогодний снег на фоне -->
+<style>
+    .snow-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 9999;
+    }
 
+    .snowflake {
+        position: absolute;
+        top: -10px;
+        background: #ffffff;
+        border-radius: 50%;
+        opacity: 0.75;
+        animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+        0% {
+            transform: translateY(-10vh) translateX(0);
+        }
+
+        50% {
+            transform: translateY(50vh) translateX(15px);
+        }
+
+        100% {
+            transform: translateY(110vh) translateX(-10px);
+        }
+    }
+</style>
+
+<div class="snow-container" id="snow-container"></div>
+
+<script>
+    (function () {
+        const container = document.getElementById('snow-container');
+        const flakesCount = 40; // Количество снежинок на экране
+
+        for (let i = 0; i < flakesCount; i++) {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+
+            const size = Math.random() * 4 + 2 + 'px'; // Размер от 2 до 6 px
+            flake.style.width = size;
+            flake.style.height = size;
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.opacity = (Math.random() * 0.6 + 0.2).toFixed(2);
+            flake.style.animationDuration = (Math.random() * 7 + 5).toFixed(2) + 's';
+            flake.style.animationDelay = '-' + (Math.random() * 10).toFixed(2) + 's';
+
+            container.appendChild(flake);
+        }
+    })();
+</script>
 </body>
 </html>
